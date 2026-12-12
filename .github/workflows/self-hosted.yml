@@ -1,0 +1,40 @@
+name: Self-hosted CI
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: [self-hosted, linux, x64, ec2]
+    if: github.repository == 'Mabrouka-Messaoudi/taskflow-api'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Runner info
+        run: |
+          whoami
+          hostname
+          python3 --version
+          docker --version
+
+      - name: Install dependencies
+        run: |
+          python3 -m venv .venv
+          . .venv/bin/activate
+          pip install -r requirements-dev.txt
+
+      - name: Lint
+        run: |
+          . .venv/bin/activate
+          ruff check .
+          ruff format --check .
+
+      - name: Test
+        run: |
+          . .venv/bin/activate
+          pytest --cov
